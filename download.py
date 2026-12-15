@@ -49,7 +49,7 @@ def main():
             old = pd.read_csv(path, parse_dates=["ts_utc"])
             old["ts_utc"] = pd.to_datetime(old["ts_utc"], utc=True)
             if len(old):
-                start = max(oldest, old["ts_utc"].max().to_pydatetime() - dt.timedelta(hours=12))
+                start = max(oldest, old["ts_utc"].max().to_pydatetime() - dt.timedelta(days=7))
         parts = []
         t = start
         while t < now:
