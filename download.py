@@ -15,7 +15,8 @@ from pathlib import Path
 
 SYMBOLS = {"NQ": "NQ=F", "GC": "GC=F"}
 MAX_BACK_DAYS = 29      # Yahoo limit for 1-minute bars
-CHUNK_DAYS = 6          # safe size of one request
+CHUNK_DAYS = 7.9        # since 31 Dec 2026 Yahoo returns nothing for CME futures when a request spans
+                        # about 7 days or less; the maximum for 1-minute bars is 8 days
 
 here = Path(__file__).resolve().parent
 out_dir = here / "data"
@@ -54,6 +55,7 @@ def main():
         t = start
         while t < now:
             t2 = min(t + dt.timedelta(days=CHUNK_DAYS), now)
+            t = t2 - dt.timedelta(days=CHUNK_DAYS)   # always ask for the full span (overlap is de-duplicated)
             try:
                 df = yf.Ticker(ysym).history(start=t, end=t2, interval="1m", auto_adjust=False)
             except Exception as e:
